@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.0;
+pragma solidity ^0.8.18;
 
 import "./DoctorRegistry.sol";
 import "./HospitalRegistry.sol";
@@ -9,18 +9,19 @@ contract PatientRegistry {
         string name;
         uint age;
         address patientAddress;
-        address hospital; // FIX: hospital is an address, not uint
+        address hospital;
         bool exists;
     }
 
     struct MedicalRecord {
-        string ipfsHash; // Encrypted record stored on IPFS
+        string ipfsHash;
         uint timestamp;
-        address uploadedBy; // Doctor address
+        address uploadedBy;
     }
 
     mapping(address => Patient) public patients;
     mapping(address => MedicalRecord[]) private patientRecords;
+    uint public patientCount; // ✅ New variable
 
     DoctorRegistry private doctorRegistry;
     HospitalRegistry private hospitalRegistry;
@@ -31,6 +32,7 @@ contract PatientRegistry {
     constructor(address _doctorRegistry, address _hospitalRegistry) {
         doctorRegistry = DoctorRegistry(_doctorRegistry);
         hospitalRegistry = HospitalRegistry(_hospitalRegistry);
+        patientCount = 0;
     }
 
     modifier onlyDoctor() {
@@ -46,15 +48,22 @@ contract PatientRegistry {
         _;
     }
 
-    function registerPatient(string memory _name, uint _age, address _hospital) public {
-        require(!patients[msg.sender].exists, "Already registered");
-        require(hospitalRegistry.isHospital(_hospital), "Invalid hospital"); // FIX: check hospital by address
+    // ✅ Register new patient
+    function registerPatient(
+        address _patientAddress,
+        string memory _name,
+        uint _age,
+        address _hospital
+    ) public {
+        require(!patients[_patientAddress].exists, "Already registered");
+        require(hospitalRegistry.isHospital(_hospital), "Invalid hospital");
 
-        patients[msg.sender] = Patient(_name, _age, msg.sender, _hospital, true);
-
-        emit PatientRegistered(msg.sender, _name, _age, _hospital);
+        patients[_patientAddress] = Patient(_name, _age, _patientAddress, _hospital, true);
+        patientCount++; // ✅ Increment count
+        emit PatientRegistered(_patientAddress, _name, _age, _hospital);
     }
 
+    // ✅ Upload encrypted IPFS record (only doctor)
     function uploadRecord(address patient, string memory ipfsHash) public onlyDoctor {
         require(patients[patient].exists, "Patient not registered");
 
@@ -67,7 +76,28 @@ contract PatientRegistry {
         emit RecordUploaded(patient, ipfsHash, msg.sender, block.timestamp);
     }
 
-    function getRecords(address patient) public view onlyPatientOrDoctor(patient) returns (MedicalRecord[] memory) {
-        return patientRecords[patient];
+    // ✅ Return arrays (ethers.js v6 friendly)
+    function getRecords(address patient)
+        public
+        view
+        onlyPatientOrDoctor(patient)
+        returns (string[] memory ipfsHashes, uint[] memory timestamps, address[] memory uploadedBys)
+    {
+        uint len = patientRecords[patient].length;
+        ipfsHashes = new string[](len);
+        timestamps = new uint[](len);
+        uploadedBys = new address[](len);
+
+        for (uint i = 0; i < len; i++) {
+            MedicalRecord storage rec = patientRecords[patient][i];
+            ipfsHashes[i] = rec.ipfsHash;
+            timestamps[i] = rec.timestamp;
+            uploadedBys[i] = rec.uploadedBy;
+        }
+    }
+
+    // ✅ New function to get count
+    function getPatientCount() public view returns (uint) {
+        return patientCount;
     }
 }

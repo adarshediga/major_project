@@ -1,25 +1,38 @@
+// scripts/deploy.js
 const hre = require("hardhat");
 
 async function main() {
   const [deployer] = await hre.ethers.getSigners();
-  console.log("🚀 Deploying from:", deployer.address);
+  console.log("🚀 Deploying contracts with:", deployer.address);
 
-  const HospitalRegistry = await hre.ethers.getContractFactory("HospitalRegistry");
-  const hospitalRegistry = await HospitalRegistry.deploy();
-  await hospitalRegistry.waitForDeployment();
-
+  // Deploy DoctorRegistry
   const DoctorRegistry = await hre.ethers.getContractFactory("DoctorRegistry");
   const doctorRegistry = await DoctorRegistry.deploy();
   await doctorRegistry.waitForDeployment();
+  console.log("👨‍⚕️ DoctorRegistry deployed at:", await doctorRegistry.getAddress());
 
+  // Deploy HospitalRegistry
+  const HospitalRegistry = await hre.ethers.getContractFactory("HospitalRegistry");
+  const hospitalRegistry = await HospitalRegistry.deploy();
+  await hospitalRegistry.waitForDeployment();
+  console.log("🏥 HospitalRegistry deployed at:", await hospitalRegistry.getAddress());
+
+  // Deploy PatientRegistry with doctor + hospital registry addresses
   const PatientRegistry = await hre.ethers.getContractFactory("PatientRegistry");
-  const patientRegistry = await PatientRegistry.deploy(doctorRegistry.target, hospitalRegistry.target);
+  const patientRegistry = await PatientRegistry.deploy(
+    await doctorRegistry.getAddress(),
+    await hospitalRegistry.getAddress()
+  );
   await patientRegistry.waitForDeployment();
+  console.log("🧑‍⚕️ PatientRegistry deployed at:", await patientRegistry.getAddress());
 
-  console.log("✅ Deployed:");
-  console.log("HospitalRegistry:", hospitalRegistry.target);
-  console.log("DoctorRegistry:  ", doctorRegistry.target);
-  console.log("PatientRegistry: ", patientRegistry.target);
+  console.log("\n✅ Deployment complete!");
+  console.log("DoctorRegistry:", await doctorRegistry.getAddress());
+  console.log("HospitalRegistry:", await hospitalRegistry.getAddress());
+  console.log("PatientRegistry:", await patientRegistry.getAddress());
 }
 
-main().catch(err => { console.error(err); process.exitCode = 1; });
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

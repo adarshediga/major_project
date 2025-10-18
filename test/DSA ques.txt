@@ -1,0 +1,44 @@
+
+ARRAYS
+
+Concatenation of  array
+contains duplicate
+valid anagram
+two sum
+group anagrams
+top k frequent elements
+encode and decode strings
+product of array except self
+vaild sudoku
+longest consecutive sequence
+
+
+TWO POINTERS
+
+valid palindrome
+two sum II input array is sorted 
+remove duplicates from sorted array
+remove duplicates from sorted array II
+container with most water
+trapping rain water
+3sum
+
+
+STACK
+
+Valid parenthesis
+Min stack
+evaluate reverse polish notation
+generate parenthesis
+daily temperature
+car fleet
+largest rectangle in histogram
+
+BINARY SEARCH
+binary search
+search a 2d matrix
+koko eating bananas
+find min in rotated sorted array
+search in rotated sorted array
+time based key value store
+median of 2 sorted arrays

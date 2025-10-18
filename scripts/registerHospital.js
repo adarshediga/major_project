@@ -1,13 +1,17 @@
+// scripts/registerHospital.js
 const hre = require("hardhat");
 
 async function main() {
   console.log("🏥 Registering a hospital...");
 
-  const hospitalRegistryAddress = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
-  const HospitalRegistry = await hre.ethers.getContractFactory("HospitalRegistry");
-  const contract = await HospitalRegistry.attach(hospitalRegistryAddress);
+  // ⚡ Use correct HospitalRegistry address from deploy.js logs
+const hospitalRegistryAddress = "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707"; // ✅ correct one
 
-  const [hospitalSigner] = await hre.ethers.getSigners(); // 1st account
+  // Use ContractFactory + attach to deployed instance
+  const HospitalRegistry = await hre.ethers.getContractFactory("HospitalRegistry");
+  const contract = HospitalRegistry.attach(hospitalRegistryAddress);
+
+  const [hospitalSigner] = await hre.ethers.getSigners(); // default signer
 
   const hospitalName = "Apollo";
   const location = "Bangalore";

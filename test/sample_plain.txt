@@ -1,3 +1,3 @@
-Patient: Adarsh
-Report: Blood test normal
-Doctor: Dr. Arjun
+Patient name: Ayush
+Diagnosis: Mild cold
+Prescription: Rest and fluids

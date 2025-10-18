@@ -1,31 +1,27 @@
+// scripts/registerDoctor.js
 const hre = require("hardhat");
 
 async function main() {
   console.log("👨‍⚕️ Registering a doctor...");
 
-  // ✅ use deployed DoctorRegistry contract address
-  const doctorRegistryAddress = "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"; 
+  const doctorRegistryAddress = "0x5FbDB2315678afecb367f032d93F642f64180aa3"; // deployed DoctorRegistry
+  const DoctorRegistry = await hre.ethers.getContractFactory("DoctorRegistry");
+  const contract = await DoctorRegistry.attach(doctorRegistryAddress);
 
-  // get contract instance
-  const DoctorRegistry = await hre.ethers.getContractAt(
-    "DoctorRegistry",
-    doctorRegistryAddress
-  );
+  const [doctorSigner] = await hre.ethers.getSigners(); // use first account
 
-  // signer for doctor (use deployer or change index for another account)
-  const [doctorSigner] = await hre.ethers.getSigners();
+  const doctorName = "Dr. Strange";
+  const specialization = "Cardiology";
 
-  // register doctor
-  const tx = await DoctorRegistry.connect(doctorSigner).registerDoctor(
-    "Dr. Arjun",
-    "Cardio"
-  );
+  const tx = await contract
+    .connect(doctorSigner)
+    .registerDoctor(doctorName, specialization);
   await tx.wait();
 
   console.log("✅ Doctor registered:", doctorSigner.address);
 }
 
-main().catch(err => {
-  console.error("❌ Doctor registration failed:", err);
+main().catch((error) => {
+  console.error("❌ Doctor registration failed:", error);
   process.exitCode = 1;
 });

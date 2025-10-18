@@ -1,1 +1,5 @@
-This is  a test medical record
+Patient: John Doe
+Diagnosis: Hypertension
+Prescription: Medicine X
+```)
+

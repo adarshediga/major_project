@@ -1,35 +1,36 @@
+// backend/services/pinata.js
 import axios from "axios";
-import FormData from "form-data";
 import fs from "fs";
+import FormData from "form-data";
 import dotenv from "dotenv";
-
 dotenv.config();
 
-const PINATA_API_KEY = process.env.PINATA_API_KEY;
-const PINATA_SECRET_API_KEY = process.env.PINATA_SECRET_API_KEY;
+export async function uploadToPinata(filePath) {
+  const url = "https://api.pinata.cloud/pinning/pinFileToIPFS";
+  const data = new FormData();
+  data.append("file", fs.createReadStream(filePath));
 
-// Function to upload file to Pinata
-export async function uploadFileToIPFS(filePath) {
+  const headers = {
+    ...data.getHeaders(),
+  };
+
+  // prefer JWT if provided (less likely to be rate-limited than key/secret)
+  if (process.env.PINATA_JWT && process.env.PINATA_JWT.trim().length > 0) {
+    headers.Authorization = `Bearer ${process.env.PINATA_JWT.trim()}`;
+  } else {
+    headers.pinata_api_key = process.env.PINATA_API_KEY;
+    headers.pinata_secret_api_key = process.env.PINATA_SECRET_API_KEY;
+  }
+
   try {
-    const url = "https://api.pinata.cloud/pinning/pinFileToIPFS";
-    const data = new FormData();
-    data.append("file", fs.createReadStream(filePath));
-
     const response = await axios.post(url, data, {
-      maxBodyLength: "Infinity",
-      headers: {
-        "Content-Type": `multipart/form-data; boundary=${data._boundary}`,
-        pinata_api_key: PINATA_API_KEY,
-        pinata_secret_api_key: PINATA_SECRET_API_KEY,
-      },
+      maxBodyLength: Infinity,
+      headers,
     });
-
-    return {
-      cid: response.data.IpfsHash,
-      url: `https://gateway.pinata.cloud/ipfs/${response.data.IpfsHash}`,
-    };
+    console.log("Uploaded to Pinata:", response.data.IpfsHash);
+    return response.data.IpfsHash;
   } catch (err) {
-    console.error("❌ Pinata upload failed:", err);
+    console.error("Pinata upload error:", err.response?.data || err.message);
     throw err;
   }
 }
